@@ -52,6 +52,14 @@ Download/
 git clone https://github.com/zzluogh/folder-organizer ~/.workbuddy/skills/folder-organizer
 ```
 
+> 如果 `github.com:443` 连不上（部分地区常见），改用 GitHub 保留的 SSH 443 通道，效果完全一样：
+>
+> ```bash
+> git clone ssh://git@ssh.github.com:443/zzluogh/folder-organizer.git ~/.workbuddy/skills/folder-organizer
+> ```
+>
+> 走 SSH 需要在 GitHub 账号里先添加本机公钥。
+
 **方式二：解压到用户级目录（推荐，所有项目可用）**
 
 ```bash
