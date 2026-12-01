@@ -245,8 +245,8 @@ def render_md(data: dict, res: dict, depth: int) -> str:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="只读盘点目录")
-    ap.add_argument("root")
+    ap = argparse.ArgumentParser(description="只读盘点目录（不给路径则盘点当前工作目录）")
+    ap.add_argument("root", nargs="?", default=".", help="要盘点的目录，默认当前工作目录")
     ap.add_argument("--format", choices=["md", "json"], default="md")
     ap.add_argument("--depth", type=int, default=2, help="目录树展示/遍历深度，默认 2")
     ap.add_argument("--max-hash-mb", type=int, default=200, help="超过该体积的文件不再算 MD5")
@@ -257,6 +257,7 @@ def main():
     root = Path(a.root).expanduser().resolve()
     if not root.is_dir():
         sys.exit(f"不是目录: {root}")
+    print(f"盘点目标: {root}\n", file=sys.stderr)
 
     exclude = DEFAULT_EXCLUDE | set(a.exclude)
     data = scan(root, exclude, a.max_hash_mb)

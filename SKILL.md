@@ -30,7 +30,7 @@ agent_created: true
 ### Step 1 · 只读盘点（不改任何东西）
 
 ```bash
-python scripts/inventory.py "<根目录>" --depth 2
+python scripts/inventory.py "<根目录>" --depth 2   # 不给路径则盘点当前工作目录
 ```
 
 输出：类型分布、目录树、最大文件 Top10、按 MD5 判定的疑似重复、可疑命名清单、图片尺寸 / PDF 页数。
@@ -78,6 +78,8 @@ python scripts/apply_moves.py plan.json          # 默认 dry-run：只打表，
 
 预检会挡掉：源不存在、目标已存在、源=目标、重复源/目标、越界路径。
 **把 dry-run 的表格给用户看**，确认后再执行。
+
+`root` 可省略，此时按 `plan.json` 所在目录处理——用户说"整理当前文件夹"就走这种写法，plan.json 放进目标目录即可。
 
 ### Step 4 · 执行并核对
 
@@ -152,3 +154,7 @@ python scripts/apply_moves.py --rollback "<run-xxx.json>" --commit # 执行
 - `scripts/apply_moves.py` — 预检 + 搬运 + 核对 + 回滚，默认 dry-run
 - `references/agents-template.md` — AGENTS.md 规则模板，按目录实际情况裁剪
 - `references/doc-templates.md` — README / 整理日志 / 待确认清单 三份文档模板
+
+## 用户要定制这个 skill 时
+
+先提醒复制一份再改（`cp -r` 到新目录并改 frontmatter 的 `name`/`description`），否则原版会被覆盖、更新时冲突。改造点对照：分类维度看本文件「命名规则」与 Step 2；检测项改 `inventory.py` 的 `DEFAULT_EXCLUDE` 与可疑命名规则表；拦截规则改 `apply_moves.py` 的 `preflight()`；文档形态改 `references/doc-templates.md`。**四条铁律只加不放**。完整指引在 `README.md` 的「二次改造」一节。

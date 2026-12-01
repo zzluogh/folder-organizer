@@ -18,6 +18,7 @@ plan.json 结构:
   ]
 }
 src / dst 可写相对 root 的路径，也可写绝对路径（必须在 root 内）。
+root 可省略；省略时按 plan.json 所在目录处理，适合"整理当前文件夹"。
 
 用法:
   python apply_moves.py plan.json                # 预览，不动文件
@@ -67,9 +68,8 @@ def snapshot(root: Path) -> tuple[int, int]:
 
 def load_plan(path: Path) -> tuple[Path, list[str], list[dict]]:
     plan = json.loads(path.read_text(encoding="utf-8"))
-    if "root" not in plan:
-        sys.exit("❌ plan.json 缺少 root 字段")
-    root = Path(plan["root"]).expanduser().resolve()
+    # root 省略时按 plan.json 所在目录处理，便于"整理当前文件夹"
+    root = Path(plan.get("root") or path.parent).expanduser().resolve()
     if not root.is_dir():
         sys.exit(f"❌ root 不存在: {root}")
     mkdirs = plan.get("mkdir") or []

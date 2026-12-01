@@ -7,7 +7,7 @@
 git clone https://github.com/zzluogh/folder-organizer ~/.workbuddy/skills/folder-organizer
 ```
 
-版本：v1.0.0 · 许可：MIT · 零必需依赖
+版本：v1.1.0 · 许可：MIT · 零必需依赖
 
 ---
 
@@ -170,6 +170,61 @@ folder-organizer/
     ├── agents-template.md        AGENTS.md 规则模板
     └── doc-templates.md          README / 日志 / 待确认清单 模板
 ```
+
+---
+
+## 二次改造（自己改一份）
+
+这个 skill 全部是纯文本 + 两个 Python 脚本，没有编译、没有加密，改起来不需要理解框架。
+
+**先做一件事：复制一份再改。** 直接改 `~/.workbuddy/skills/folder-organizer/` 会覆盖原版，而且下次更新会冲突：
+
+```bash
+cp -r ~/.workbuddy/skills/folder-organizer ~/.workbuddy/skills/my-organizer
+```
+
+然后把 `my-organizer/SKILL.md` 开头 frontmatter 的 `name` 和 `description` 改成你自己的，否则两个 skill 会抢同一个触发词。
+
+### 按需求选改造点
+
+| 你想改什么 | 改哪里 | 说明 |
+|---|---|---|
+| **整理哪个目录** | 不用改代码 | 不传路径就整理当前目录，见下方 |
+| 什么时候被唤起 | `SKILL.md` frontmatter 的 `description` | 触发词决定命中率。写具体场景，别写"整理文件"这种泛词 |
+| 分类成哪些目录 | `SKILL.md` 的分类维度段 + `references/doc-templates.md` | 把示例目录换成你领域的（`01-合同`、`02-发票`…） |
+| 盘点的检测项 | `scripts/inventory.py` 里的 `DEFAULT_EXCLUDE` 和可疑命名规则表 | 加自己的关键词，比如 `含"定稿"`、`含"扫描件"` |
+| 搬运时的拦截 | `scripts/apply_moves.py` 的 `preflight()` | 加一条"目标目录必须已存在"之类的新规则 |
+| 生成的说明文档长什么样 | `references/doc-templates.md` | README / 整理日志 / 待确认清单三个模板都在这 |
+
+### 只想"整理当前文件夹"——已经支持，不用改
+
+```bash
+cd /path/to/那个乱文件夹
+
+python scripts/inventory.py                 # 不给路径 = 盘点当前目录
+python scripts/apply_moves.py plan.json     # plan.json 里可以不写 root，默认取它所在目录
+```
+
+`plan.json` 也可以省掉 `root` 字段，脚本按 `plan.json` 自身所在目录处理：
+
+```json
+{
+  "mkdir": ["01-资料"],
+  "moves": [{"src": "note.txt", "dst": "01-资料/note.txt"}]
+}
+```
+
+**这种写法的代价**：plan.json 必须放在目标目录里，搬完记得它自己也在被整理的范围内（建议把它加进 `DEFAULT_EXCLUDE`，或放在目标目录外、显式写 `root`）。
+
+### 改造后自检三行
+
+```bash
+python -m py_compile scripts/*.py        # 语法
+python scripts/inventory.py . --depth 1  # 能跑、能出报告
+git diff                                 # 看清楚自己改了什么
+```
+
+**不要动的部分**：四条铁律（不删除、不覆盖、不越界、可回滚）在 `apply_moves.py` 的 `resolve()` 和 `preflight()` 里实现，删掉就失去了这个工具最有价值的东西。要放宽也请只加不放。
 
 ---
 
