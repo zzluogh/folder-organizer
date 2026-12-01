@@ -3,6 +3,12 @@
 一个把「乱成一团的文件夹」变成「一眼能看懂的目录结构」的 WorkBuddy skill。
 **只移动，不删除；默认预览，确认后才动手；每一步都能回滚。**
 
+```bash
+git clone https://github.com/zzluogh/folder-organizer ~/.workbuddy/skills/folder-organizer
+```
+
+版本：v1.0.0 · 许可：MIT · 零必需依赖
+
 ---
 
 ## 它解决什么问题
@@ -40,7 +46,13 @@ Download/
 
 三种方式，任选其一。
 
-**方式一：解压到用户级目录（推荐，所有项目可用）**
+**方式一：git clone（能随时 `git pull` 升级）**
+
+```bash
+git clone https://github.com/zzluogh/folder-organizer ~/.workbuddy/skills/folder-organizer
+```
+
+**方式二：解压到用户级目录（推荐，所有项目可用）**
 
 ```bash
 # 把 zip 解压到
@@ -48,13 +60,13 @@ Download/
 # 结果应是 SKILL.md 直接在该目录下，而不是多套一层文件夹
 ```
 
-**方式二：解压到项目级目录（只对某个仓库生效）**
+**方式三：解压到项目级目录（只对某个仓库生效）**
 
 ```bash
 <你的项目>/.workbuddy/skills/folder-organizer/
 ```
 
-**方式三：技能市场**
+**方式四：技能市场**
 
 搜索 `folder-organizer` 安装即可。
 
