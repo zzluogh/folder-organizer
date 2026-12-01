@@ -7,7 +7,11 @@
 git clone https://github.com/zzluogh/folder-organizer ~/.workbuddy/skills/folder-organizer
 ```
 
-版本：v1.2.0 · 许可：MIT · 零必需依赖
+- 仓库：<https://github.com/zzluogh/folder-organizer> ｜ 默认分支 `main`
+- 已发布标签：`v1.1.0` / `v1.2.0` / `v1.2.1`（跟最新就克隆 `main`）
+- 不想用 git：<https://github.com/zzluogh/folder-organizer/archive/refs/heads/main.zip>
+
+版本：v1.2.1 · 许可：MIT · 零必需依赖
 
 ---
 
@@ -44,29 +48,61 @@ Download/
 
 ## 安装
 
-三种方式，任选其一。
+四种方式，任选其一。**只有方式一装出来的目录带 `.git`**，后面能直接 `git pull` 升级；其余三种都是「一份静态副本」，升级要按下一节走。
 
-**方式一：git clone（能随时 `git pull` 升级）**
+**方式一：git clone（唯一能 `git pull` 升级的方式）**
 
 ```bash
 git clone https://github.com/zzluogh/folder-organizer ~/.workbuddy/skills/folder-organizer
 ```
 
-> 如果 `github.com:443` 连不上（部分地区常见），改用 GitHub 保留的 SSH 443 通道，效果完全一样：
->
-> ```bash
-> git clone ssh://git@ssh.github.com:443/zzluogh/folder-organizer.git ~/.workbuddy/skills/folder-organizer
-> ```
->
-> 走 SSH 需要在 GitHub 账号里先添加本机公钥。
+Windows 上 `~` 只在 Git Bash / WSL 里有效。PowerShell 或 cmd 请写绝对路径：
 
-**方式二：解压到用户级目录（推荐，所有项目可用）**
+```powershell
+git clone https://github.com/zzluogh/folder-organizer "$HOME\.workbuddy\skills\folder-organizer"
+```
+
+想锁版本而不是跟 `main` 走，加 `--branch`：
 
 ```bash
-# 把 zip 解压到
-~/.workbuddy/skills/folder-organizer/
-# 结果应是 SKILL.md 直接在该目录下，而不是多套一层文件夹
+git clone --branch v1.2.1 --depth 1 https://github.com/zzluogh/folder-organizer ~/.workbuddy/skills/folder-organizer
 ```
+
+> **装不上时的三种退路**（本仓库实测都可用）：
+>
+> 1. **代理导致 502**：若本机设了 `HTTP_PROXY` / `HTTPS_PROXY`，git 可能报
+>    `CONNECT tunnel failed, response 502`。临时绕过代理重试：
+>    ```bash
+>    env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy \
+>      git clone https://github.com/zzluogh/folder-organizer ~/.workbuddy/skills/folder-organizer
+>    ```
+> 2. **`github.com:443` 连不上**（部分地区常见）：改用 GitHub 保留的 SSH 443 通道，效果完全一样：
+>    ```bash
+>    git clone ssh://git@ssh.github.com:443/zzluogh/folder-organizer.git ~/.workbuddy/skills/folder-organizer
+>    ```
+>    走 SSH 需要先在 GitHub 账号里添加本机公钥。
+> 3. **完全不碰 git**：直接下 zip，见方式二。
+
+**方式二：下载 zip 解压到用户级目录（推荐给大多数情况，所有项目可用）**
+
+```bash
+# 1. 下载
+curl -L -o fo.zip https://github.com/zzluogh/folder-organizer/archive/refs/heads/main.zip
+# 需要锁版本就把 URL 换成 .../archive/refs/tags/v1.2.1.zip
+
+# 2. 解压（Git Bash / macOS / Linux）
+unzip fo.zip -d ~/.workbuddy/skills/
+mv ~/.workbuddy/skills/folder-organizer-main ~/.workbuddy/skills/folder-organizer
+```
+
+```powershell
+# PowerShell 等价写法
+Invoke-WebRequest -Uri "https://github.com/zzluogh/folder-organizer/archive/refs/heads/main.zip" -OutFile "$env:TEMP\fo.zip"
+Expand-Archive "$env:TEMP\fo.zip" -DestinationPath "$HOME\.workbuddy\skills" -Force
+Move-Item "$HOME\.workbuddy\skills\folder-organizer-main" "$HOME\.workbuddy\skills\folder-organizer"
+```
+
+> **最容易踩的坑**：zip 解出来会多套一层 `folder-organizer-main/`。**必须把这一层去掉**，让 `SKILL.md` 直接躺在技能目录下——否则 WorkBuddy 认不出这个 skill（它只认 `<技能目录>/SKILL.md`）。
 
 **方式三：解压到项目级目录（只对某个仓库生效）**
 
@@ -74,11 +110,114 @@ git clone https://github.com/zzluogh/folder-organizer ~/.workbuddy/skills/folder
 <你的项目>/.workbuddy/skills/folder-organizer/
 ```
 
+项目级与用户级同名时，通常项目级优先。只想在某个仓库里试这个 skill，用这种。
+
 **方式四：技能市场**
 
 搜索 `folder-organizer` 安装即可。
 
-装完**重启会话**，新 skill 才会出现在可用列表里。
+**装完三件事**
+
+1. **重启会话**，新 skill 才会出现在可用列表里。
+2. 自检目录层级（下面这条能列出文件就说明层级对了）：
+   ```bash
+   ls ~/.workbuddy/skills/folder-organizer/SKILL.md ~/.workbuddy/skills/folder-organizer/scripts/
+   ```
+3. 确认 Python 可用：`python --version`（需 3.9+）。
+
+---
+
+## 升级到新版本
+
+**先说清一件事**：除方式一外，已装好的目录里**没有 `.git`**（只有 `.gitattributes` / `.gitignore` 这些普通文件）。所以不能 `cd` 进去 `git pull`，也不能对它直接 `git clone`（目标目录非空，git 会拒绝）。
+
+先确认自己在哪种状态：
+
+```bash
+ls -d ~/.workbuddy/skills/folder-organizer/.git    # 有输出 = 能 pull；报 No such file = 走下面路线 A
+```
+
+### 路线 A · 覆盖式升级（大多数情况选这个）
+
+安全、可控、不碰你的本地改动判断。
+
+```bash
+# 1. 拉到临时目录（Git Bash / macOS / Linux 都有 /tmp；Windows 上它就落在用户临时目录）
+git clone --depth 1 https://github.com/zzluogh/folder-organizer /tmp/fo-new
+
+# 2. 先看差异，别急着覆盖
+diff -r --brief /tmp/fo-new ~/.workbuddy/skills/folder-organizer
+```
+
+> 若第 1 步报 `CONNECT tunnel failed, response 502`，按安装节「退路 1」绕过代理再试。
+
+然后按差异决定：
+
+- **差异只在新版本带来的内容**（说明你没改过本地文件）→ 逐文件覆盖，或直接把技能目录改名备份、把新副本改名顶上：
+  ```bash
+  mv ~/.workbuddy/skills/folder-organizer ~/.workbuddy/skills/folder-organizer.bak-$(date +%Y%m%d)
+  cp -r /tmp/fo-new ~/.workbuddy/skills/folder-organizer
+  ```
+- **差异里有你自己改的东西**（改过分类目录、加过检测规则）→ 只覆盖 `scripts/`、`references/`，保留自己改过的 `SKILL.md`。
+
+> **不要 `rm -rf` 旧目录再复制**。上面用 `mv` 改名备份，出问题能立刻改回来；`rm -rf` 一旦误删就没有回头路。备份确认无问题后再自己手动清。
+
+### 路线 B · 让现有目录被仓库接管（之后能 `git pull`）
+
+适合你**确实没改过本地文件**、又想以后一条命令升级的情况。
+
+```bash
+cd ~/.workbuddy/skills/folder-organizer
+
+# 0. 先备份，这一步别省
+cp -r . ~/.workbuddy/skills/folder-organizer.bak-$(date +%Y%m%d)
+
+git init
+git remote add origin https://github.com/zzluogh/folder-organizer
+git fetch --depth 1 origin main
+git checkout -f -B main --track origin/main   # -f 必须加：现有文件是「未跟踪」，不加会被拒绝
+```
+
+之后升级就是 `git pull`。
+
+> **为什么必须加 `-f`**：`git init` 之后，目录里原有的 `SKILL.md`、`scripts/` 全是「未跟踪文件」，直接 `checkout` 会报
+> `The following untracked working tree files would be overwritten… Aborting`。`-f` 表示用远端版本覆盖工作区——**这正是你要的效果**，但前提是第 0 步的备份已经做好。
+> **风险**：本地未提交的改动会被覆盖。有自定义就选路线 A。
+> **顺手注意**：`git init` 的默认分支可能是 `master`，所以这里显式 `-B main`；不写这一步后面设上游会失败。
+> **另一个前提**：这个目录里如果还有你放的其他文件（临时笔记、测试数据），它们会变成「未跟踪文件」；`checkout -f` 不删它们，但 `git clean -fd` 会——别顺手敲。
+
+### 有自定义改动？别在原目录改
+
+按下面「二次改造」一节复制一份出去、改成自己的 skill 名。原目录保持干净，升级才不会打架。
+
+---
+
+## 在 WorkBuddy 里怎么用（建议切计划模式）
+
+**一句话：整理文件夹这类任务，调用本 skill 时切到 Plan 模式，效果明显更好。**
+
+位置在输入框旁的模式切换，三个选项：
+
+| 模式 | 它的行为 | 适不适合整理任务 |
+|---|---|---|
+| **Agent** | 边说边做，直接动手 | 适合查资料、写代码、算数 |
+| **Plan** | 先出方案，等你批准才执行 | **整理类任务选这个** |
+| **Ask** | 只读只答，不动文件 | 只想先看看里面有什么 |
+
+**为什么 Plan 模式更好**，说人话就是：这个 skill 有三层防护，强度不一样。
+
+1. **代码层**：`--commit` 默认关闭。不敲这个参数，脚本只打表、不动任何文件。
+2. **工具层**：执行前必须弹选择卡片（`全部执行 / 只搬不改名 / 暂不执行`），且拿到选择后本轮立刻结束，下一轮才动手。
+3. **模式层**：Plan 模式下没拿到批准，写操作物理上执行不了。
+
+前两层都得靠助手「记得这么做」，第三层不靠任何人自觉。三层叠起来，才真的不会出现「它自己觉得方案挺合理、直接搬完再汇报」。
+
+**现成话术**：
+
+- 第一步（Plan 模式）：`用 folder-organizer 整理 D:\Download，先只盘点，别动文件`
+- 第二步（看完清单和方案后）：`按方案执行` / `按方案执行，但不要改名` / `先只搬 01 和 02 两批`
+
+**一个边界**：Plan 模式下如果它直接给了方案、没弹选择卡片，属正常——模式批准本身就是那道闸门，不必再要求它弹卡片。
 
 ---
 
@@ -135,6 +274,7 @@ python scripts/apply_moves.py --rollback "<run-xxx.json>" --commit
 | 不越界 | 任何不在 `root` 内的路径直接拒绝执行 |
 | 默认不改动 | 不加 `--commit` 时只打印计划表 |
 | 不用文字问一句就动手 | 必须弹出选择卡片拿到你的明确选择，且拿到后本轮即停，下一轮才执行 |
+| 计划模式下物理无法写入 | Plan 模式未获批准时，写操作和 `--commit` 都执行不了，属模式层阻断（见「在 WorkBuddy 里怎么用」） |
 | 可追溯 | 每次执行写 `run-<时间>.json`，含每一条的源、目标、字节数 |
 | 可回滚 | 按运行日志反向搬回，原位置有同名文件时拒绝覆盖 |
 
@@ -162,7 +302,7 @@ python scripts/apply_moves.py --rollback "<run-xxx.json>" --commit
 2. **强制走工具层**：必须弹选择卡片（`全部执行 / 只搬不改名 / 暂不执行`），拿到选择后本轮即停。
 3. **`--commit` 默认关闭**作为代码级兜底——这一步不靠任何模型自觉，不敲参数就绝对不动文件。
 
-想更硬一点：**用 Plan 模式跑这类任务**。模式层是唯一不依赖模型判断的阻断。
+想更硬一点：**用 Plan 模式跑这类任务**。模式层是唯一不依赖模型判断的阻断——具体怎么切、话术怎么写，见上文「在 WorkBuddy 里怎么用（建议切计划模式）」。
 
 ---
 

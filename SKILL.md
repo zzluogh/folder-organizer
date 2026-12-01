@@ -17,6 +17,14 @@ agent_created: true
 - 可选依赖：`Pillow`（读取图片尺寸）、`pypdf`（读取 PDF 页数）。缺失时自动跳过该项，不影响盘点主体。
 - 跨平台：Windows / macOS / Linux 均可；脚本内部统一用 `pathlib` + `shutil.move`，路径分隔符不做硬编码。
 
+## 获取与更新
+
+- 仓库：<https://github.com/zzluogh/folder-organizer>（`main` 分支；标签 `v1.1.0` / `v1.2.0` / `v1.2.1`）
+- 安装位置：用户级 `~/.workbuddy/skills/folder-organizer/`（所有项目可用）；项目级 `<项目>/.workbuddy/skills/folder-organizer/`（只对当前项目生效）
+- 装完**必须重启会话**，新 skill 才会进入可用列表。自检：`<技能目录>/SKILL.md` 必须直接存在，不能多套一层。
+- 已装目录通常**没有 `.git`**（多由 zip 解压而来），因此不能原地 `git pull`，也不能对它直接 `git clone`（目标非空）。升级的两种做法（覆盖式 / `git init` 接管）见 `README.md` 的「升级到新版本」。
+- 用户问「能不能拉取 / 怎么更新 / 装在哪」时：先给仓库地址与上面三条，再按需展开 README 细节，不要凭空编造安装步骤。
+
 ## 五条铁律（任何一步都不得违反）
 
 1. **零删除**。不执行 `rm` / `del` / `unlink` / 清空目录 / 移入回收站。目录只增不减。
@@ -110,7 +118,7 @@ python scripts/apply_moves.py plan.json          # 默认 dry-run：只打表，
 
 这个 skill 原来的写法落在文本层——「把方案摆给用户，等确认」只是一句话，不是断点。所以同一个 skill 在不同轮次会表现不一致：有时弹卡片，有时直接搬完才汇报。
 
-闸门放在工具层，再叠加 `--commit` 默认关闭这一层代码级保护，才有两道真实的拦阻。用户想要更硬的保证，可以让你在 Plan 模式下跑这个流程。
+闸门放在工具层，再叠加 `--commit` 默认关闭这一层代码级保护，才有两道真实的拦阻。用户想要更硬的保证，可以让你在 Plan 模式下跑这个流程。在 WorkBuddy 中应当**主动建议用户切 Plan 模式**（输入框旁 Agent / Plan / Ask），并说明理由：模式层阻断不依赖任何模型自觉，比选择卡片更硬。若已在 Plan 模式下且用户已批准方案，不必再额外弹一次卡片。
 
 `root` 可省略，此时按 `plan.json` 所在目录处理——用户说"整理当前文件夹"就走这种写法，plan.json 放进目标目录即可。
 
@@ -183,6 +191,7 @@ python scripts/apply_moves.py --rollback "<run-xxx.json>" --commit # 执行
 - **重复判定顺序**：先比大小，再比 MD5。只比文件名会把「同名不同内容」误判成重复。
 - **超大文件跳过哈希**。默认 200 MB 以上不算 MD5，避免卡住。
 - **跨盘移动等于复制 + 删源**。同一分区是 rename，跨分区（C:→D:、本机→移动硬盘）会退化成 copy 后 unlink；中断可能留下不完整文件。跨盘前提醒用户备份，或优先同盘整理。
+- **`git clone` 报 502 先怀疑代理**。报错形如 `CONNECT tunnel failed, response 502` 时，是环境里的 `HTTP(S)_PROXY` 挡住了隧道，不是仓库挂了；临时 `env -u HTTP_PROXY -u HTTPS_PROXY -u http_proxy -u https_proxy git clone …` 重试，或改用 zip 直链。
 - **隐藏目录默认不参与盘点**。以 `.` 开头的目录、`.git`、`node_modules`、`__pycache__` 都在 `DEFAULT_EXCLUDE` 里，需要处理时先改配置并告知用户。
 
 ## 附带资源
